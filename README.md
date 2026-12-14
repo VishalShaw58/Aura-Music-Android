@@ -1,157 +1,61 @@
 <div align="center">
 
-<br/>
-<br/>
+<img src="docs/aura/icon.svg" width="104" alt="Aura Music wave logo" />
 
-<img src="Logo.png" alt="BitChord app icon" width="200" />
+# Aura Music
 
-# BitChord
+A music player for Android with synced lyrics, artwork-inspired backgrounds and a floating mini-player.
 
-### Aesthetic YouTube Music Client
+[![Android build](https://github.com/VishalShaw58/Aura-Music-Android/actions/workflows/aura-android.yml/badge.svg?branch=aura-android)](https://github.com/VishalShaw58/Aura-Music-Android/actions?query=branch%3Aaura-android)
+![Android 8.0 and above](https://img.shields.io/badge/Android-8.0%2B-ff947c)
+[![GPL v3](https://img.shields.io/badge/License-GPLv3-474252)](LICENSE)
 
-<br/>
-
-[![Latest release](https://img.shields.io/github/v/release/kushagrasinghx/BitChord?style=for-the-badge&labelColor=0d1117)](https://github.com/kushagrasinghx/BitChord/releases)
-[![License](https://img.shields.io/github/license/kushagrasinghx/BitChord?style=for-the-badge&labelColor=0d1117)](https://github.com/kushagrasinghx/BitChord/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/kushagrasinghx/BitChord/total?style=for-the-badge&labelColor=0d1117)](https://github.com/kushagrasinghx/BitChord/releases)
-[![Listening now](https://api.bitchord.kushagrasingh.in/api/stats/live/badge.svg)](https://api.bitchord.kushagrasingh.in/api/stats/live)
-
-<br/>
-
-[**Download**](#download) · [**Features**](#features) · [**Contributing**](#contributing) · [**Support**](#support) · [**Disclaimer**](#disclaimer)
-
-<br/>
-
-<a href="https://fmhy.net/mobile#youtube-music" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55"/></a>
-<a href="https://trendshift.io/repositories/177639?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-177639" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/177639" alt="kushagrasinghx%2FBitChord | Trendshift" width="250" height="55"/></a>
+[**Download Android APK (ZIP)**](https://github.com/VishalShaw58/Aura-Music-Android/actions/runs/49332045967/artifacts/16779497589) · [Build and tests](https://github.com/VishalShaw58/Aura-Music-Android/actions/runs/49332045967) · [Matching source](https://github.com/VishalShaw58/Aura-Music-Android/tree/4e5f512aacec69a8acec8b3fe4812cc52827c74c)
 
 </div>
 
-> [!IMPORTANT]
-> BitChord is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+## Listen with Aura
 
----
+<img align="right" src="docs/aura/home.png" width="210" alt="Aura Music Home on an Android 15 emulator with Top Picks and floating navigation" />
 
-<div align="center">
+- **Home** opens without a setup form. Browse music and podcasts or sign in to YouTube Music for personal recommendations.
+- **Now Playing** takes its colours from the cover art. The background drifts during playback and the cover shrinks when paused.
+- **Lyrics** follow the current line when timed lyrics are available.
+- **Library** shows albums and playlists in a two-column grid on phones. Gradient covers fill in for missing artwork.
+- **Mini-player** keeps playback controls within reach as you browse. Glass effects are enabled on supported devices.
 
-<img src="Banner.png" alt="BitChord banner" width="100%" />
+<br clear="right" />
 
-<h1><a id="features"></a>Features</h1>
+## Install the test build
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
+1. Sign in to GitHub and download the ZIP above.
+2. Extract `Aura-Music-debug.apk` and open it on an Android 8.0 or newer device.
+3. Follow Android’s installation prompts. Aura Music installs separately from BitChord.
 
-#### Playback
-- **Search, browse and play** anything available on YouTube Music.
-- **Hi-Res lossless audio** — FLAC/ALAC from a configured module source, with YouTube Music as fallback.
-- **Gapless playback with true crossfade**, adjustable 0–12s.
-- **Automix [Beta]** — DJ-style transitions with beat-matching and tempo-stretching.
-- **Offline downloads** — save tracks with embedded metadata.
-- **Local music library** integration.
-- **Background playback** via a proper foreground media session.
-- **Apple-like lyrics animation** — credit to [binimum](https://github.com/binimum/am-lyrics).
+This is a debug build. The linked build passed unit tests and launch and resume checks on an Android 15 emulator. Physical-device playback has not been verified.
 
-#### Connectivity & Accounts
-- **Sign in with your Google account** for personalized content.
-- **Spotify integration** — connect your account to play your playlists and Liked Songs.
-- **Discord Rich Presence** — in-app login, live track/artist/album and progress.
-- **Scrobbling** to Last.fm and ListenBrainz.
-- **Pluggable sources** — add, edit, test and health-check module sources.
-- **Proxy support** — HTTP and SOCKS5 proxies with optional authentication, plus per-source overrides. [Details](docs/PROXY.md).
+GitHub artifacts expire. If the download has expired, open the [branch builds](https://github.com/VishalShaw58/Aura-Music-Android/actions?query=branch%3Aaura-android) and look for **Aura-Music-debug** under Artifacts in a successful Aura Android run.
 
-    </td>
-    <td width="50%" valign="top">
+## Build from source
 
-#### Experience
-- **Animated album canvas** — motion artwork on the now-playing screen.
-- **Word-synced lyrics** — word/syllable-level highlighting from multiple sources.
-- **Lyrics providers** — credit to [lrc.red](https://lrc.red), [BiniLyrics](https://github.com/binimum), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [Unison](https://unison.boidu.dev), [Megalobiz](https://www.megalobiz.com), [KuGou](https://www.kugou.com), [LRCLIB](https://lrclib.net) and [Genius](https://genius.com).
-- **Dynamic, artwork-driven theming** — Material palette extracted from album art.
-- **Frosted-glass UI** — Telegram-style translucent bars via Haze, Material 3 theming.
+Use JDK 17 and Android SDK 37. From a terminal with the Android SDK configured, run
 
-#### Controls & Tweaks
-- **Per-network audio quality** — separate quality ceilings for Wi-Fi and mobile data.
-- **Playback speed control** (0.5×–2.0×) and **skip silence**.
-- **Sleep timer** — fixed presets or "stop after this track".
-- **System equalizer** integration.
-- **Bit-perfect USB exclusive output** — sends lossless tracks to a USB DAC unchanged, at each track's own rate and bit depth. Thanks to [Mornye](https://github.com/mornyeapp/Mornye) for the reference.
-- **Stats for nerds** — codec, bit depth, sample rate, and more on the now-playing screen.
+```sh
+git clone --branch aura-android https://github.com/VishalShaw58/Aura-Music-Android.git
+cd Aura-Music-Android
+./gradlew :app:assembleProdDebug :app:testProdDebugUnitTest
+```
 
-    </td>
-  </tr>
-</table>
+On Windows, use `gradlew.bat`. The APKs are written to `app/build/outputs/apk/prod/debug/`.
 
-</div>
+## Developer
 
----
+**Vishal Shaw** · [Website](https://vishalshaw0.netlify.app/) · [Instagram](https://www.instagram.com/vs_vishal_91/) · [Email](mailto:vishalshaw874@gmail.com)
 
-<div align="center">
+## Credits and licence
 
-<h1><a id="download"></a>Download</h1>
+Aura Music is a fork of [BitChord](https://github.com/kushagrasinghx/BitChord) by [kushagrasinghx](https://github.com/kushagrasinghx) and [contributors](https://github.com/kushagrasinghx/BitChord/graphs/contributors). See the [original project documentation](https://github.com/kushagrasinghx/BitChord/blob/84e796cd9145d7e4f3ded092b40fcdda0d31b5b2/README.md) for upstream acknowledgements.
 
-<a href="https://github.com/kushagrasinghx/BitChord/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
+Vishal Shaw’s fork introduced the Aura identity, Android interface changes, update handling and emulator checks on 14 December 2026. The project is distributed under the [GNU General Public License v3.0](LICENSE), without warranty.
 
-Grab the latest signed APK from the [Releases](https://github.com/kushagrasinghx/BitChord/releases) page. Sideloading requires enabling "Install unknown apps" for whichever app you download it with.
-
-
-</div>
-
----
-
-<div align="center">
-
-<h1><a id="contributing"></a>Contributing</h1>
-
-We welcome contributions to BitChord! Please review our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a Pull Request.
-
-[**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Additional Docs**](ADDITIONAL.md)
-
-### Thanks to all contributors ❤
-
-<a href="https://github.com/kushagrasinghx/BitChord/graphs/contributors">
-  <img src="https://raw.githubusercontent.com/kushagrasinghx/BitChord/contributors/contributors.svg" />
-</a>
-
-</div>
-
----
-
-<div align="center">
-
-<h1><a id="support"></a>Support</h1>
-
-BitChord is free and always will be — if it's earned a spot in your rotation, you can chip in here:
-
-<a href="https://ko-fi.com/kushagrasinghx" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/kofi-singular-alt/cozy.svg" alt="Support me on Ko-fi" height="55"/></a>
-<a href="https://paypal.me/kuxhagrasingh" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/donate/paypal-plural/cozy.svg" alt="Support us on PayPal" height="55"/></a>
-
-<br/>
-<img src="upi_support.jpg" alt="UPI Support" width="250" />
-
-</div>
-
----
-
-<div align="center">
-
-<h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
-
-BitChord is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
-
-* **No Media Hosting:** BitChord does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
-* **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
-* **No Ad-Blocking Guarantee:** While BitChord focuses on providing a clean listening environment, it does not guarantee permanent bypasses or modifications to commercial third-party platform conditions.
-* **Copyleft:** BitChord is free software under the GPLv3. The license does not let anyone forbid others from selling or redistributing copies, but any distribution must come with the Corresponding Source under the same license.
-
-</div>
-
----
-
-<div align="center">
-
-<h1><a id="license"></a>License</h1>
-
-This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
-
-</div>
+Aura Music is an independent client. It does not host music and is not affiliated with YouTube or Google.
