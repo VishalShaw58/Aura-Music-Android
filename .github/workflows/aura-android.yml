@@ -1,0 +1,69 @@
+name: Aura Android
+on:
+  push:
+    branches: [aura-android]
+permissions:
+  contents: read
+concurrency:
+  group: aura-android-debug
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          touch local.properties
+          chmod +x gradlew
+          ./gradlew :app:assembleProdDebug --stacktrace
+          cp "$(find app/build/outputs/apk/prod/debug -name '*universal*.apk' -print -quit)" Aura-Music-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aura-Music-debug
+          path: Aura-Music-debug.apk
+          if-no-files-found: error
+      - run: ./gradlew :app:testProdDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: app/build/reports/tests/
+  launch:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Aura-Music-debug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb install Aura-Music-debug.apk
+            adb shell am start -W -n com.vishalshaw58.auramusic/com.music.bitchord.LauncherDefault
+            sleep 12
+            adb exec-out screencap -p > launch.png
+            adb logcat -d -b crash > crashes.txt
+            adb shell pidof com.vishalshaw58.auramusic
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep com.vishalshaw58.auramusic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-check
+          path: |
+            launch.png
+            crashes.txt
