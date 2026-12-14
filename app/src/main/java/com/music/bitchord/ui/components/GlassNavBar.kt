@@ -122,7 +122,7 @@ fun GlassNavBar(
     // lambda, which the tab bar sees as a changed argument and recomposes on.
     val pillShape = remember { RoundedCornerShape(percent = 50) }
     val contentColor = glassContentColor()
-    val selectedColor = contentColor
+    val selectedColor = if (contentColor == Color.White) Color(0xFFFF947C) else Color(0xFF912D19)
     val unselectedColor = contentColor.copy(alpha = 0.65f)
     val haptics = rememberHaptics()
 
@@ -141,7 +141,12 @@ fun GlassNavBar(
     // A factory, not a value — see the note in FloatingTabBar's header. Each of
     // the three surfaces gets its own glass modifier and so its own shape cache.
     // The theme's own glass tint, as the liquid top bar has it — no white wash.
-    val glassSurface: @Composable () -> Modifier = { Modifier.liquidGlass(shape = pillShape) }
+    val glassSurface: @Composable () -> Modifier = {
+        Modifier.liquidGlass(shape = pillShape).background(
+            androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0x24FFFFFF), Color(0x0BFFFFFF))),
+            pillShape,
+        )
+    }
 
     FloatingTabBar(
         selectedTabKey = selectedIndex,

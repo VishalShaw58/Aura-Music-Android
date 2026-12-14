@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -345,7 +346,7 @@ internal fun Modifier.playerDockArt(dock: PlayerDock?, corner: Dp): Modifier {
 }
 
 /** The mini player's cover for a music video: 16:9 at the cover's 40dp height. */
-private val VIDEO_ART_WIDTH = 71.dp
+private val VIDEO_ART_WIDTH = 78.dp
 
 /** Frosted mini player that rides just above the floating tab bar. */
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -369,6 +370,7 @@ fun MiniPlayer(
     /** False while the expanded player covers this bar. */
     animationsActive: Boolean = true,
     modifier: Modifier = Modifier,
+    playbackFraction: () -> Float = { 0f },
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -384,7 +386,7 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
@@ -413,7 +415,17 @@ fun MiniPlayer(
                     )
                 },
             )
-            .border(0.5.dp, Color.White.copy(alpha = 0.10f), shape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0x24FFFFFF), Color(0x0BFFFFFF))))
+            .border(1.dp, Color(0x28FFFFFF), shape)
+            .drawWithContent {
+                drawContent()
+                val inset = 10.dp.toPx()
+                val width = (size.width - 2 * inset).coerceAtLeast(0f)
+                val start = androidx.compose.ui.geometry.Offset(inset, size.height - 2.dp.toPx())
+                val track = androidx.compose.ui.geometry.Size(width, 2.dp.toPx())
+                drawRect(Color(0x22FFFFFF), start, track)
+                drawRect(Color(0xFFFF7858), start, track.copy(width = width * playbackFraction().coerceIn(0f, 1f)))
+            }
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
@@ -432,12 +444,12 @@ fun MiniPlayer(
             // mini player does, rather than cropped into the square cover.
             val showsPicture = song.isVideo && MusicOnlyPlayback.showsPicture(song.videoId)
             val artWidth by animateDpAsState(
-                targetValue = if (showsPicture && !VideoThumbnails.square) VIDEO_ART_WIDTH else 40.dp,
+                targetValue = if (showsPicture && !VideoThumbnails.square) VIDEO_ART_WIDTH else 44.dp,
                 label = "miniArtWidth",
             )
             Box(
                 modifier = Modifier
-                    .size(width = artWidth, height = 40.dp)
+                    .size(width = artWidth, height = 44.dp)
                     .playerDockArt(dock, ART_CORNER)
                     .clip(RoundedCornerShape(ART_CORNER))
                     .thumbnailBorder(RoundedCornerShape(ART_CORNER))

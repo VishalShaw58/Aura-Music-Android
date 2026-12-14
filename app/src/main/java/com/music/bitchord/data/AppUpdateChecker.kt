@@ -76,7 +76,7 @@ object AppUpdateChecker {
     private var activeCall: Call? = null
 
     private const val LATEST_RELEASE_URL =
-        "https://api.github.com/repos/kushagrasinghx/BitChord/releases/latest"
+        "https://api.github.com/repos/VishalShaw58/Aura-Music-Android/releases/latest"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -320,7 +320,7 @@ object AppUpdateChecker {
                 // we left off; a plain 200 means the server ignored the Range
                 // header and is sending everything again.
                 val resumed = response.code == 206 && have > 0
-                if (resumed) {
+                if (response.code == 206) {
                     val start = response.header("Content-Range")
                         ?.removePrefix("bytes ")?.substringBefore("-")?.toLongOrNull()
                     if (start != have) {
@@ -333,6 +333,7 @@ object AppUpdateChecker {
                 val total = remaining?.let { it + offset }
 
                 var written = offset
+                var lastProgressMs = -100L
                 body.byteStream().use { input ->
                     java.io.FileOutputStream(partial, resumed).use { output ->
                         val buffer = ByteArray(64 * 1024)
@@ -342,9 +343,11 @@ object AppUpdateChecker {
                             if (read == -1) break
                             output.write(buffer, 0, read)
                             written += read
-                            total?.let {
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (total != null && (written >= total || now - lastProgressMs >= 100L)) {
+                                lastProgressMs = now
                                 _download.value =
-                                    DownloadState.Downloading((written.toFloat() / it).coerceIn(0f, 1f))
+                                    DownloadState.Downloading((written.toFloat() / total).coerceIn(0f, 1f))
                             }
                         }
                     }

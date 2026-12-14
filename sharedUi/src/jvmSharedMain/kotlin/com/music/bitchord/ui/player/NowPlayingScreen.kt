@@ -331,6 +331,8 @@ private val PortraitClipScrim = Brush.verticalGradient(
  */
 @Composable
 private fun PlayerMeshBackdrop(
+    playing: Boolean,
+    reducedMotion: Boolean,
     trackKey: String,
     imageUrl: String?,
     canvasFrame: () -> ImageBitmap?,
@@ -341,6 +343,18 @@ private fun PlayerMeshBackdrop(
     ambient: AutoMixAmbient,
     entry: QueueEntryIdentity?,
 ) {
+    // Animate the composited layer only. Keep the vertical artwork seam fixed.
+    val drift = remember { Animatable(0f) }
+    LaunchedEffect(playing, reducedMotion) {
+        if (reducedMotion) {
+            drift.snapTo(0f)
+        } else if (playing) {
+            while (true) {
+                drift.animateTo(1f, tween(12_000, easing = FastOutSlowInEasing))
+                drift.animateTo(-1f, tween(12_000, easing = FastOutSlowInEasing))
+            }
+        }
+    }
     val seed = ambient.incoming?.mesh
     val snapKey = rememberAmbientSnapKey(ambient.snapKey(seed != null))
     val mix = ambient.mixFor(seed != null)
@@ -364,7 +378,12 @@ private fun PlayerMeshBackdrop(
         ArtworkMeshBackdrop(
             mesh = mesh,
             seam = { seam.value },
-            modifier = modifier.graphicsLayer { this.alpha = alpha() },
+            modifier = modifier.graphicsLayer {
+                this.alpha = alpha()
+                val shift = drift.value
+                scaleX = if (reducedMotion) 1f else 1.08f
+                translationX = size.width * 0.035f * shift
+            },
             mix = mix,
             currentIsOutgoing = entry == mix?.outgoing,
             directSelection = ambient.direct,
@@ -376,6 +395,7 @@ private fun PlayerMeshBackdrop(
 /** The legacy theme's backdrop, in a scope of its own for the same reason. */
 @Composable
 private fun LegacyMeshBackdrop(
+    playing: Boolean,
     imageUrl: String?,
     canvasFrame: () -> ImageBitmap?,
     canvasKey: Any?,
@@ -394,6 +414,8 @@ private fun LegacyMeshBackdrop(
     val mix = ambient.mixFor(settled != null)
     MeshGradientBackground(
         palette = palette,
+        paused = !playing,
+        driftMillis = 12_000,
         trackKey = trackKey,
         modifier = modifier,
         mix = mix,
@@ -1486,7 +1508,7 @@ fun NowPlayingScreen(
 
     // Signature Apple Music touch: the sleeve shrinks back while paused.
     val artScale by animateFloatAsState(
-        targetValue = if (isPlaying) 1f else 0.86f,
+        targetValue = if (isPlaying) 1f else ARTWORK_PAUSE_SHRINK_SCALE,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioLowBouncy,
             stiffness = Spring.StiffnessLow,
@@ -2785,6 +2807,7 @@ fun NowPlayingScreen(
                         // the artwork simply sits on top of them. Keyed on the track, so
                         // they drift when the player opens and on every skip, then rest.
                         LegacyMeshBackdrop(
+                            playing = isPlaying && position.advancing,
                             ambient = ambient,
                             entry = coverEntry,
                             imageUrl = remoteArt,
@@ -2807,6 +2830,8 @@ fun NowPlayingScreen(
                         // Stays mounted under a full-screen Spotify Canvas, undrawn, for
                         // a panel opening over it to find ready.
                         PlayerMeshBackdrop(
+                            playing = isPlaying && position.advancing,
+                            reducedMotion = lyricsTranslation.reduceMotion,
                             ambient = ambient,
                             entry = coverEntry,
                             trackKey = song.videoId,

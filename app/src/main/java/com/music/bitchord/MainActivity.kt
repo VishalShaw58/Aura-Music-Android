@@ -4517,6 +4517,9 @@ private fun BitChordApp(
                     player.song?.let { song ->
                         MiniPlayer(
                             song = song,
+                            playbackFraction = {
+                                if (player.durationMs > 0L) player.position.positionMs.toFloat() / player.durationMs else 0f
+                            },
                             isPlaying = player.isPlaying,
                             isLoading = playPauseBusy,
                             animationsActive = !showNowPlaying,
