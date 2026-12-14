@@ -82,6 +82,12 @@ fun TvHomeScreen(
                     onSongMenu = { menuSong = it },
                     onNavigateToDetail = onNavigateToDetail,
                     picksFirst = true,
+                    header = {
+                        Column(Modifier.padding(horizontal = 38.dp)) {
+                            androidx.compose.material3.Text("YOUR MUSIC, YOUR MOOD", color = androidx.compose.ui.graphics.Color(0xFFFF947E))
+                            androidx.compose.material3.Text("Made for you", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
+                        }
+                    },
                     modifier = modifier,
                 )
             }

@@ -69,8 +69,8 @@ data class TvColorPalette(
     val isDark: Boolean,
 
     // tvOS canvas: the two ends of the screen-filling background gradient
-    val canvasTop: Color = Color(0xFF26272C),
-    val canvasBottom: Color = Color(0xFF101012),
+    val canvasTop: Color = Color(0xFF211827),
+    val canvasBottom: Color = Color(0xFF09090E),
     // Whether the canvas picks up a tint from the playing song's artwork
     val tintsCanvas: Boolean = true,
 )
@@ -86,7 +86,7 @@ val TvDarkPalette = TvColorPalette(
     accentPurple = Color(0xFFD1D1D6),
     accentBlue = Color(0xFF0A84FF),
 
-    background = Color(0xFF08080B),
+    background = Color(0xFF09090E),
     backgroundElevated = Color(0xFF101015),
     surface = Color(0xFF17171E),
     surfaceVariant = Color(0xFF22222C),
@@ -98,7 +98,7 @@ val TvDarkPalette = TvColorPalette(
     textMuted = Color(0xFF6E6E7A),
 
     borderSubtle = Color(0xFF282834),
-    borderFocused = Color(0xFFFFFFFF),
+    borderFocused = Color(0xFFFF896D),
     borderFocusedWhite = Color(0xFFFFFFFF),
 
     scrimDark = Color(0xCC000000),
@@ -471,7 +471,7 @@ object TvDimensions {
     val TopNavBarHeight = 51.dp
 
     /** Where scrolling content starts so its first row clears the floating tab bar. */
-    val ContentTop = 69.dp
+    val ContentTop = 30.dp
 
     val NavigationRailWidth = 61.dp
     val NavigationRailExpandedWidth = 176.dp
@@ -487,7 +487,7 @@ object TvGlass {
     /** Resting fill for a primary button, a touch brighter than [Fill]. */
     val FillStrong = Color.White.copy(alpha = 0.18f)
     /** The selected-but-unfocused tab or segment. */
-    val FillSelected = Color.White.copy(alpha = 0.28f)
+    val FillSelected = Color(0x66FF795E)
     /** The tab bar's own capsule. */
     val Bar = Color.White.copy(alpha = 0.08f)
     /** Placeholder behind artwork that hasn't loaded. */
@@ -495,7 +495,7 @@ object TvGlass {
     val Hairline = Color.White.copy(alpha = 0.10f)
 
     /** The focused platter: tvOS inverts a focused control to white. */
-    val Platter = Color.White
+    val Platter = Color(0xFFFF896D)
     val OnPlatter = Color(0xFF0C0C0E)
     val OnPlatterSecondary = Color(0xFF0C0C0E).copy(alpha = 0.60f)
 
@@ -504,7 +504,7 @@ object TvGlass {
     val TextTertiary = Color.White.copy(alpha = 0.38f)
 
     /** Apple Music red, kept for the few places that mean "music": playing, liked. */
-    val AppleRed = Color(0xFFFA2D48)
+    val AppleRed = Color(0xFFFF795E)
     val Destructive = Color(0xFFFF453A)
 }
 

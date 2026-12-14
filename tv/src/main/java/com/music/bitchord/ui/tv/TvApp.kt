@@ -18,6 +18,9 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -111,7 +114,7 @@ fun TvApp(
     modifier: Modifier = Modifier,
 ) {
     val setupVersionCompleted by TvSettings.tvSetupVersionCompleted.collectAsState()
-    var isRunningSetup by remember(setupVersionCompleted) { mutableStateOf(setupVersionCompleted == 0) }
+    var isRunningSetup by remember(setupVersionCompleted) { mutableStateOf(false) }
     var isNowPlayingOpen by remember { mutableStateOf(false) }
     val googleAccounts by viewModel.googleAccounts.collectAsState()
     val activeAccountId by viewModel.activeAccountId.collectAsState()
@@ -407,7 +410,7 @@ private fun TvMainShell(
     }
 
     // The bar floats over pushed pages too, stepping aside as they scroll.
-    val barVisible = !chrome.contentScrolled || barHasFocus
+    val barVisible = true
     val barProgress by animateFloatAsState(if (barVisible) 1f else 0f, tween(260), label = "barProgress")
 
     CompositionLocalProvider(LocalTvChrome provides chrome) {
@@ -423,6 +426,7 @@ private fun TvMainShell(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(start = 154.dp)
                     .graphicsLayer { alpha = if (activeDetail == null) 1f else 0f }
                     .focusProperties { onEnter = { if (detailStack.isNotEmpty()) cancelFocusChange() } }
                     .focusGroup(),
@@ -478,6 +482,7 @@ private fun TvMainShell(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(start = 154.dp)
                             .focusRequester(detailFocus)
                             .focusGroup(),
                     ) {
@@ -498,7 +503,7 @@ private fun TvMainShell(
                 }
             }
 
-            TvTopBar(
+            AuraRail(
                 destination = destination,
                 viewModel = viewModel,
                 tabFocus = tabFocus,
@@ -508,7 +513,7 @@ private fun TvMainShell(
                 onOpenNowPlaying = openNowPlaying,
                 onOpenAccount = onOpenAccount,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.TopStart)
                     .zIndex(10f)
                     .graphicsLayer {
                         alpha = barProgress
@@ -520,13 +525,9 @@ private fun TvMainShell(
     }
 }
 
-/**
- * The Apple Music tvOS tab bar: a translucent capsule centred at the top holding
- * the four tabs and, at its end, Search and Settings. Home, Explore and Library
- * switch as focus lands on them, the way tvOS tabs do; the rest act on select.
- */
+/** D-pad Up and Down browse the rail. Right enters the selected page. */
 @Composable
-private fun TvTopBar(
+private fun AuraRail(
     destination: TvDestination,
     viewModel: MainViewModel,
     tabFocus: FocusRequester,
@@ -549,79 +550,38 @@ private fun TvTopBar(
             ?: account?.thumbnailUrl
     }
 
-    // Pages fill the screen from its top edge so they can scroll under this bar,
-    // which puts them outside a plain "below" search from a tab. Point Down at them.
-    val downToContent = Modifier.focusProperties { down = contentFocus }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(top = 18.dp, start = 38.dp, end = 38.dp),
+    val enterPage = Modifier.focusProperties { right = contentFocus }
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier.width(154.dp).fillMaxHeight()
+            .background(Color(0xF5101016))
+            .padding(horizontal = 14.dp, vertical = 20.dp)
+            .focusRestorer(tabFocus).focusGroup(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        // The mark only, as the phone's Home heading shows it.
-        Icon(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = "BitChord",
-            tint = TvGlass.TextPrimary,
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .height(21.dp)
-                .aspectRatio(730f / 484f),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            TvAppMark(size = 26.dp)
+            androidx.compose.material3.Text("Aura Music", color = Color.White, fontSize = 15.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
+        listOf(TvDestination.HOME, TvDestination.SEARCH, TvDestination.LIBRARY,
+            TvDestination.EXPLORE, TvDestination.SETTINGS).forEach { tab ->
+            val active = destination == tab
+            TvTabPill(
+                label = tab.label, selected = active, onClick = { onSelect(tab) },
+                modifier = Modifier.fillMaxWidth()
+                    .focusProperties { right = if (active) contentFocus else FocusRequester.Cancel }
+                    .then(if (active) Modifier.focusRequester(tabFocus) else Modifier),
+            )
+        }
+        TvTabPill(label = "Now Playing", selected = false, onClick = onOpenNowPlaying,
+            modifier = enterPage.fillMaxWidth())
+        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
         TvAvatarButton(
             imageUrl = if (signedIn) avatarUrl else null,
             onClick = onOpenAccount,
-            modifier = Modifier.align(Alignment.CenterEnd).then(downToContent),
+            modifier = enterPage,
         )
-        Row(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .clip(CircleShape)
-                .background(TvGlass.Bar)
-                .padding(4.dp)
-                .focusRestorer(tabFocus)
-                .focusGroup(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            listOf(TvDestination.HOME, TvDestination.EXPLORE, TvDestination.LIBRARY).forEach { tab ->
-                val interaction = remember { MutableInteractionSource() }
-                val focused by interaction.collectIsFocusedAsState()
-                LaunchedEffect(focused) {
-                    if (focused && destination != tab) {
-                        delay(140)
-                        onSelect(tab)
-                    }
-                }
-                TvTabPill(
-                    label = tab.label,
-                    selected = destination == tab,
-                    interactionSource = interaction,
-                    onClick = { onSelect(tab) },
-                    modifier = downToContent.then(if (destination == tab) Modifier.focusRequester(tabFocus) else Modifier),
-                )
-            }
-            TvTabPill(
-                label = "Now Playing",
-                selected = false,
-                modifier = downToContent,
-                onClick = onOpenNowPlaying,
-            )
-            TvTabIcon(
-                icon = Icons.Rounded.Search,
-                contentDescription = "Search",
-                selected = destination == TvDestination.SEARCH,
-                onClick = { onSelect(TvDestination.SEARCH) },
-                modifier = downToContent.then(if (destination == TvDestination.SEARCH) Modifier.focusRequester(tabFocus) else Modifier),
-            )
-            TvTabIcon(
-                icon = Icons.Rounded.Settings,
-                contentDescription = "Settings",
-                selected = destination == TvDestination.SETTINGS,
-                onClick = { onSelect(TvDestination.SETTINGS) },
-                modifier = downToContent.then(if (destination == TvDestination.SETTINGS) Modifier.focusRequester(tabFocus) else Modifier),
-            )
-        }
     }
 }
 
@@ -667,10 +627,10 @@ fun TvAppMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp =
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = "BitChord",
-            tint = Color.White,
-            modifier = Modifier.size(size * 0.52f),
+            painter = painterResource(R.drawable.aura_launcher),
+            contentDescription = "Aura Music",
+            tint = Color.Unspecified,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }

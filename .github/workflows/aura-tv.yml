@@ -1,0 +1,85 @@
+name: Aura Music TV
+on:
+  push:
+    branches: [aura-tv]
+permissions:
+  contents: read
+concurrency:
+  group: aura-tv-debug
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          touch local.properties
+          chmod +x gradlew
+          ./gradlew :tv:assembleProdDebug --stacktrace
+          cp "$(find tv/build/outputs/apk/prod/debug -name '*universal*.apk' -print -quit)" Aura-Music-TV-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aura-Music-TV-debug
+          path: Aura-Music-TV-debug.apk
+          if-no-files-found: error
+      - run: ./gradlew :tv:testProdDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: tv/build/reports/tests/
+  launch:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Aura-Music-TV-debug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: |
+            adb shell wm size 1920x1080
+            adb shell wm density 320
+            adb install Aura-Music-TV-debug.apk
+            adb shell am start -W -n com.vishalshaw58.auramusic.tv/com.music.bitchord.MainActivity
+            sleep 12
+            adb exec-out screencap -p > launch.png
+            adb shell uiautomator dump /sdcard/aura.xml
+            adb pull /sdcard/aura.xml launch.xml
+            adb shell input keyevent KEYCODE_DPAD_DOWN
+            adb shell input keyevent KEYCODE_DPAD_CENTER
+            sleep 3
+            adb exec-out screencap -p > search.png
+            adb shell input keyevent KEYCODE_BACK
+            adb shell input keyevent KEYCODE_HOME
+            adb shell am start -W -n com.vishalshaw58.auramusic.tv/com.music.bitchord.MainActivity
+            sleep 5
+            adb exec-out screencap -p > resumed.png
+            adb logcat -d -b crash > crashes.txt
+            adb shell pidof com.vishalshaw58.auramusic.tv
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep com.vishalshaw58.auramusic.tv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-check
+          path: |
+            launch.png
+            search.png
+            resumed.png
+            launch.xml
+            crashes.txt
