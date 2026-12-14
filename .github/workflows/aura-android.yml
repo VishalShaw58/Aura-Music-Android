@@ -57,6 +57,13 @@ jobs:
             adb shell am start -W -n com.vishalshaw58.auramusic/com.music.bitchord.LauncherDefault
             sleep 12
             adb exec-out screencap -p > launch.png
+            adb shell uiautomator dump /sdcard/aura.xml
+            adb pull /sdcard/aura.xml launch.xml
+            ! grep -q 'What should we call you' launch.xml
+            adb shell input keyevent KEYCODE_HOME
+            adb shell am start -W -n com.vishalshaw58.auramusic/com.music.bitchord.LauncherDefault
+            sleep 5
+            adb exec-out screencap -p > resumed.png
             adb logcat -d -b crash > crashes.txt
             adb shell pidof com.vishalshaw58.auramusic
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep com.vishalshaw58.auramusic
@@ -66,4 +73,6 @@ jobs:
           name: launch-check
           path: |
             launch.png
+            resumed.png
+            launch.xml
             crashes.txt

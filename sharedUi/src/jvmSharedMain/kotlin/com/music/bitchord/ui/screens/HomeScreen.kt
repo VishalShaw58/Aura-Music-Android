@@ -1184,7 +1184,7 @@ private fun ServiceCard(colors: List<Color>, trackKey: String, icon: ImageVector
         MeshGradientBackground(
             palette = palette,
             trackKey = trackKey,
-            continuous = true,
+            continuous = false,
             blurRadius = 24.dp,
         )
         Icon(
@@ -1226,7 +1226,7 @@ internal fun ShelfCard(
                     MeshGradientBackground(
                         palette = palette,
                         trackKey = "local:downloads",
-                        continuous = true,
+                        continuous = false,
                         blurRadius = 24.dp,
                     )
                     Icon(
@@ -1266,8 +1266,23 @@ internal fun ShelfCard(
                         .thumbnailBorder(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
+                    val cover = remember(item.browseId, item.title, item.subtitle) {
+                        val seed = (item.browseId ?: (item.title + "|" + item.subtitle)).hashCode()
+                        val hue = (seed.toUInt() % 360u).toFloat()
+                        androidx.compose.ui.graphics.painter.BrushPainter(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(
+                                    Color.hsv(hue, 0.67f, 0.98f),
+                                    Color.hsv((hue + 54f) % 360f, 0.77f, 0.64f),
+                                    Color.hsv((hue + 105f) % 360f, 0.85f, 0.22f),
+                                )
+                            )
+                        )
+                    }
                     AsyncImage(
                         model = item.thumbnailUrl.artworkAt(CARD_ART_PX),
+                        fallback = cover,
+                        error = cover,
                         contentDescription = null,
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                         modifier = Modifier.fillMaxSize(),
