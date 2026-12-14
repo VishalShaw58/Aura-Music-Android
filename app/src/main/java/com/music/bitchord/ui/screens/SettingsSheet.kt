@@ -2121,29 +2121,47 @@ fun SettingsScreen(
         if (section == null && searchQuery.isBlank()) {
         Text(
             text = buildAnnotatedString {
-                append("bitchord $version  ")
+                append("Aura Music $version\nDeveloped by Vishal Shaw\n")
                 val linkStyles = TextLinkStyles(
                     style = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/BitChord", linkStyles)) {
-                    append("GitHub")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
-                    append("Developer")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://discord.gg/pDdKfrdHY6", linkStyles)) {
-                    append("Discord")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://bitchord.kushagrasingh.in/", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://vishalshaw0.netlify.app/", linkStyles)) {
                     append("Website")
                 }
-                append("\n~YouTube Music & Listen Together Backend")
+                append("   ")
+                withLink(LinkAnnotation.Url("https://www.instagram.com/vs_vishal_91/", linkStyles)) {
+                    append("Instagram")
+                }
+                append("   ")
+                withLink(LinkAnnotation.Url("https://github.com/VishalShaw58/Aura-Music-Android/tree/aura-android", linkStyles)) {
+                    append("GitHub")
+                }
+                append("\n")
+                val email = "vishalshaw874@gmail.com"
+                withLink(LinkAnnotation.Clickable("contact", linkStyles) {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(context, email, Toast.LENGTH_LONG).show()
+                    }
+                }) {
+                    append(email)
+                }
+                append("\n\nBased on ")
+                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx/BitChord", linkStyles)) {
+                    append("BitChord")
+                }
+                append(" by ")
+                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
+                    append("kushagrasinghx")
+                }
+                append(" · ")
+                withLink(LinkAnnotation.Url("https://github.com/VishalShaw58/Aura-Music-Android/blob/aura-android/LICENSE", linkStyles)) {
+                    append("GPL v3")
+                }
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
